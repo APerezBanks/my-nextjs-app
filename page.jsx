@@ -1,36 +1,49 @@
-export const dynamic = "force-dynamic";
+import Form from "next/form";
 
-async function getCatFact() {
-  const res = await fetch("https://catfact.ninja/fact", { cache: "no-store" });
-  return await res.json();
+async function getCatFacts() {
+  const response = await fetch("https://catfact.ninja/facts");
+  const data = await response.json();
+  return data.data;
 }
 
-export default async function Home() {
-  //     **
-  //  * Structured play 🛝
-  //  * - see what happens when you render the time stamp in dev mode
-  //  *   (npm run dev) vs. production mode (npm run build + npm start).
-  //  * - See what happens when you uncomment line 1 at the top.
-  //  * - Each time, before starting up the server, see if you can
-  //  *   guess what the behavior will be when you refresh the page;
-  //  *   will the timestamp update? Will it stay the same?
-  //  *
+export default async function Home({ searchParams }) {
+  const { query } = await searchParams;
+  const catFacts = await getCatFacts();
 
-  //  *
-  //  * In general, be curious and play around a bit!
-  //  */
-  const catFact = await getCatFact();
-  const timestamp = new Date().toLocaleTimeString();
+  const filteredFacts = query
+    ? catFacts.filter((obj) =>
+        obj.fact.toLowerCase().includes(query.toLowerCase())
+      )
+    : catFacts;
 
   return (
     <div className="page">
       <main className="main">
         <h1>🐈‍⬛ Cat Facts 🐈</h1>
-        <div className="fact-card">
-          <p className="timestamp">Rendered at: {timestamp}</p>
-          <p className="fact-text">{catFact.fact}</p>
+        <Form action="/" className="search-form">
+          <label htmlFor="cat-fact-query" className="sr-only">
+            Search cat facts
+          </label>
+          <input
+            type="search"
+            id="cat-fact-query"
+            name="query"
+            placeholder="Search cat facts..."
+            className="search-input"
+            autoComplete="off"
+            defaultValue={query}
+          />
+        </Form>
+
+        <div className="facts-list">
+          {filteredFacts.map((fact, index) => (
+            <div key={index} className="fact-card">
+              <p className="fact-text">{fact.fact}</p>
+            </div>
+          ))}
         </div>
       </main>
     </div>
   );
 }
+// extra anade un boton para que limpie el input y muestre todos los facts
